@@ -196,14 +196,21 @@
         if (keyword) params.append("keyword", keyword);
         if (due_date_from) params.append("due_date_from", due_date_from);
         if (due_date_to) params.append("due_date_to", due_date_to);
-        axios.get(`${API_URL}?${params.toString()}`)
-          .then((res) => {
-            const tasks = res.data;
-            const tbody = document.querySelector("#tasksTable tbody");
-            tbody.innerHTML = "";
-            tasks.forEach((task) => {
-              const tr = document.createElement("tr");
-              tr.innerHTML = `
+        axios.get(`${API_URL}?${params.toString()}`).then((res) => {
+          const tasks = res.data;
+          const tbody = document.querySelector("#tasksTable tbody");
+          tbody.innerHTML = "";
+
+          if (!tasks.length) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td colspan='7' class='text-center p-5'>No Data</td>`;
+            tbody.appendChild(tr);
+            return;
+          }
+
+          tasks.forEach((task) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
                     <td>${task.id}</td>
                     <td>${task.title}</td>
                     <td>${task.description}</td>
@@ -215,9 +222,9 @@
                         <button class="btn btn-sm btn-danger" onclick="deleteTask(${task.id})">Delete</button>
                     </td>
                 `;
-              tbody.appendChild(tr);
-            });
+            tbody.appendChild(tr);
           });
+        });
       }
 
       // Open modal for creating task
@@ -233,21 +240,20 @@
 
       // Open modal for editing task
       function openEditModal(id) {
-        axios.get(`${API_URL}/${id}`)
-          .then((res) => {
-            const task = res.data;
-            document.getElementById("taskModalLabel").textContent = "Edit Task";
-            document.getElementById("taskId").value = task.id;
-            document.getElementById("taskTitle").value = task.title;
-            document.getElementById("taskDescription").value = task.description;
-            document.getElementById("taskStatus").value = task.status;
-            document.getElementById("taskPriority").value = task.priority;
-            document.getElementById("taskDueDate").value = task.due_date;
-            const modal = new bootstrap.Modal(
-              document.getElementById("taskModal")
-            );
-            modal.show();
-          });
+        axios.get(`${API_URL}/${id}`).then((res) => {
+          const task = res.data;
+          document.getElementById("taskModalLabel").textContent = "Edit Task";
+          document.getElementById("taskId").value = task.id;
+          document.getElementById("taskTitle").value = task.title;
+          document.getElementById("taskDescription").value = task.description;
+          document.getElementById("taskStatus").value = task.status;
+          document.getElementById("taskPriority").value = task.priority;
+          document.getElementById("taskDueDate").value = task.due_date;
+          const modal = new bootstrap.Modal(
+            document.getElementById("taskModal")
+          );
+          modal.show();
+        });
       }
 
       // Handle form submit (Create/Update)
@@ -286,8 +292,7 @@
       // Delete task
       function deleteTask(id) {
         if (confirm("Are you sure you want to delete this task?")) {
-          axios.delete(`${API_URL}/${id}`)
-            .then(() => loadTasks());
+          axios.delete(`${API_URL}/${id}`).then(() => loadTasks());
         }
       }
 
